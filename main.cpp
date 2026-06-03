@@ -2,108 +2,99 @@
 
 using namespace std;
 
-// 1. Định nghĩa cấu trúc một nút (Node) của cây BST
+// === KHAI BÁO CẤU TRÚC DỮ LIỆU CÂY BST ===
 struct Node {
-    int data;       // Dữ liệu lưu trong nút (ở đây là năm sinh)
-    Node* left;     // Con trỏ trỏ tới nút con bên trái
-    Node* right;    // Con trỏ trỏ tới nút con bên phải
+    int namSinh;      // Đề bài yêu cầu quản lý năm sinh sinh viên
+    Node* pLeft;      // Con trỏ sang cây con bên trái
+    Node* pRight;     // Con trỏ sang cây con bên phải
 };
 
-// Hàm B1: Khởi tạo cây nhị phân tìm kiếm trống
+// Bước 1: Khởi tạo cây ban đầu rỗng (cô giáo yêu cầu initial_BST)
 Node* initial_BST() {
-    return NULL; 
+    return NULL;
 }
 
-// Hàm B2: Thêm một nút vào cây theo đúng quy tắc trên bảng:
-// Trái: <= (Nhỏ hơn hoặc bằng)
-// Phải: > (Lớn hơn)
+// Bước 2: Thêm nút vào cây (cô giáo yêu cầu add_node_BST)
+// Quy tắc trên bảng của cô: Trái <=, Phải >
 Node* add_node_BST(Node* root, int value) {
-    // Nếu vị trí hiện tại trống, cấp phát động một nút mới
+    // Nếu cây chưa có gì thì tạo luôn nút gốc mới
     if (root == NULL) {
-        Node* newNode = new Node;
-        newNode->data = value;
-        newNode->left = NULL;
-        newNode->right = NULL;
-        return newNode;
+        Node* p = new Node();
+        p->namSinh = value;
+        p->pLeft = NULL;
+        p->pRight = NULL;
+        return p;
     }
 
-    // Áp dụng điều kiện dựa theo hình ảnh đề bài trên bảng
-    if (value <= root->data) {
-        root->left = add_node_BST(root->left, value); // Đệ quy sang nhánh trái
+    // So sánh để rẽ nhánh theo đúng đề bài trên bảng
+    if (value <= root->namSinh) {
+        // Nhỏ hơn hoặc bằng thì chui sang bên trái
+        root->pLeft = add_node_BST(root->pLeft, value);
     } else {
-        root->right = add_node_BST(root->right, value); // Đệ quy sang nhánh phải
+        // Lớn hơn thì chui sang bên phải
+        root->pRight = add_node_BST(root->pRight, value);
     }
     return root;
 }
 
-// Hàm B3: Tìm kiếm giá trị trong cây BST
-// Trả về true nếu tìm thấy, false nếu không tồn tại
+// Bước 3: Tìm kiếm giá trị trên cây (cô giáo yêu cầu Search_BST)
 bool search_BST(Node* root, int target) {
-    // Trường hợp cơ bản: Cây rỗng hoặc đã duyệt hết cây mà không thấy
+    // Trường hợp 1: Duyệt hết cây hoặc cây rỗng mà không thấy
     if (root == NULL) {
         return false;
     }
 
-    // Nếu tìm thấy giá trị tại nút hiện tại
-    if (root->data == target) {
+    // Trường hợp 2: Trúng tim đen, tìm thấy luôn tại nút hiện tại
+    if (root->namSinh == target) {
         return true;
     }
 
-    // Duyệt tiếp dựa theo quy tắc nạp dữ liệu (<= đi trái, > đi phải)
-    if (target <= root->data) {
-        return search_BST(root->left, target);
+    // Trường hợp 3: Chưa thấy thì phải rẽ nhánh để tìm tiếp
+    if (target <= root->namSinh) {
+        return search_BST(root->pLeft, target); // Tìm tiếp bên trái
     } else {
-        return search_BST(root->right, target);
+        return search_BST(root->pRight, target); // Tìm tiếp bên phải
     }
 }
 
-// Hàm duyệt cây theo thứ tự LNR (In-order) để hiển thị danh sách đã sắp xếp
-void print_LNR(Node* root) {
+// Hàm phụ: Duyệt LNR để xuất ra danh sách xem cây nhận dữ liệu đúng không
+void duyet_LNR(Node* root) {
     if (root != NULL) {
-        print_LNR(root->left);
-        cout << root->data << " ";
-        print_LNR(root->right);
+        duyet_LNR(root->pLeft);
+        cout << root->namSinh << " ";
+        duyet_LNR(root->pRight);
     }
 }
 
-// Hàm giải phóng bộ nhớ của cây khi kết thúc chương trình
-void free_tree(Node* root) {
-    if (root != NULL) {
-        free_tree(root->left);
-        free_tree(root->right);
-        delete root;
-    }
-}
-
+// === HÀM MAIN CHẠY CHƯƠNG TRÌNH ===
 int main() {
-    // Khởi tạo cây nhị phân tìm kiếm
-    Node* root = initial_BST();
+    // 1. Khởi tạo cây ban đầu
+    Node* myTree = initial_BST();
 
-    // Dãy số năm sinh cho trước từ đề bài trên bảng
-    int dataInput[] = {2001, 2002, 2006, 2007, 2003, 2004, 2005, 2001, 1999, 2004};
-    int n = sizeof(dataInput) / sizeof(dataInput[0]); // Tính số lượng phần tử trong mảng
+    // 2. Dãy số ví dụ cô giáo cho trên bảng
+    int mangNamSinh[] = {2001, 2002, 2006, 2007, 2003, 2004, 2005, 2001, 1999, 2004};
+    int soLuong = sizeof(mangNamSinh) / sizeof(mangNamSinh[0]);
 
-    // Nạp lần lượt các phần tử vào cây BST
-    for (int i = 0; i < n; i++) {
-        root = add_node_BST(root, dataInput[i]);
+    cout << "=== TIEN HANH NAP DU LIEU VAO CAY BST ===" << endl;
+    for (int i = 0; i < soLuong; i++) {
+        myTree = add_node_BST(myTree, mangNamSinh[i]);
     }
 
-    // In thử cây ra màn hình theo thứ tự LNR
-    cout << "Ket qua duyet cay theo thu tu LNR: ";
-    print_LNR(root);
+    // In thử ra màn hình xem cây hoạt động đúng không
+    cout << "Danh sach nam sinh sau khi duyet LNR (da sap xep): ";
+    duyet_LNR(myTree);
     cout << "\n\n";
 
-    // Bài toán yêu cầu trên bảng: Tìm SV có năm sinh 2004
-    int targetYear = 2004;
-    cout << "--- Thuc hien tim kiem nam sinh " << targetYear << " ---" << endl;
-    
-    if (search_BST(root, targetYear)) {
-        cout << "=> KET QUA: Tim thay sinh vien sinh nam " << targetYear << " tren cay!" << endl;
+    // 3. Thực hiện yêu cầu bài toán: Tìm sinh viên sinh năm 2004
+    int namCanTim = 2004;
+    cout << "=== THUC HIEN TIM KIEM SINH VIEN ===" << endl;
+    cout << "Dang tim sinh vien co nam sinh: " << namCanTim << "..." << endl;
+
+    if (search_BST(myTree, namCanTim)) {
+        cout << "=> KET QUA: Tim thay sinh vien sinh nam " << namCanTim << " trong he thong!" << endl;
     } else {
-        cout << "=> KET QUA: Khong tim thay sinh vien sinh nam " << targetYear << endl;
+        cout << "=> KET QUA: Khong tim thay sinh vien nao sinh nam " << namCanTim << endl;
     }
 
-    // Giải phóng bộ nhớ
-    free_tree(root);
     return 0;
 }
